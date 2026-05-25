@@ -7,7 +7,9 @@ class Link < ApplicationRecord
   before_validation :generate_short_code, on: :create
 
   # Attribute validations
-  validates :original_url, presence: true
+  validates :original_url, 
+            presence: true,
+            length: { maximum: 2048 }
   validates :short_code, 
             presence: true, 
             uniqueness: { case_sensitive: true }
