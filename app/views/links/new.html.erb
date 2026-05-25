@@ -1,0 +1,203 @@
+<%# app/views/links/new.html.erb %>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #020617;
+    --primary-hover: #1e293b;
+    --focus-ring: #cbd5e1;
+  }
+
+  body {
+    background-color: var(--bg);
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 80vh;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+  }
+
+  .title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0 0 28px 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    color: var(--text-main);
+    background-color: #fff;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+  }
+
+  .input-field:focus {
+    outline: none;
+    border-color: var(--text-main);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .input-field::placeholder {
+    color: #94a3b8;
+  }
+
+  .btn {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn:hover {
+    background: var(--primary-hover);
+  }
+
+  .error-box {
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .error-box ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  .flash-box {
+    width: 100%;
+    max-width: 460px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    box-sizing: border-box;
+    line-height: 1.4;
+    animation: fadeIn 0.2s ease-in-out;
+  }
+
+  .flash-notice {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+
+  .flash-alert {
+    background-color: #fef2f2;
+    border: 1px solid #fee2e2;
+    color: #991b1b;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 24px;
+      border: none;
+      box-shadow: none;
+      /* FIX: Maintaining the card color protects the text field borders from washing out */
+      background: var(--card-bg); 
+    }
+    .wrapper {
+      align-items: flex-start;
+      padding-top: 40px;
+    }
+    .flash-box {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      margin-bottom: 24px;
+    }
+  }
+</style>
+
+<div class="wrapper">
+  <% flash.each do |type, message| %>
+    <div class="flash-box flash-<%= type %>">
+      <%= message %>
+    </div>
+  <% end %>
+
+  <div class="card">
+    <h1 class="title">Shorten a long URL</h1>
+    <p class="subtitle">Create a clean short link instantly.</p>
+    
+    <%= form_with(model: @link) do |form| %>
+      <% if @link.errors.any? %>
+        <div class="error-box">
+          <ul>
+            <% @link.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%= form.label :original_url, "Destination URL", class: "label" %>
+      <%= form.url_field :original_url, placeholder: "https://example.com/deep/path", class: "input-field", required: true %>
+
+      <%= form.submit "Shorten Link", class: "btn" %>
+    <% end %>
+  </div>
+</div>

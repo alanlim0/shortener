@@ -1,0 +1,221 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success-bg: #f0fdf4;
+    --success-border: #bbf7d0;
+    --success-text: #166534;
+  }
+
+  body {
+    background-color: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .wrapper {
+    display: flex;
+    min-height: 80vh;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+  }
+  
+  .badge {
+    display: inline-block;
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: var(--success-text);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    margin: 0 0 24px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+  }
+  
+  .copy-container {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .output-field {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--text-main);
+    box-sizing: border-box;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  
+  .btn-copy {
+    background: var(--text-main);
+    color: white;
+    border: none;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+  }
+
+  .btn-copy:hover {
+    background: #1e293b;
+  }
+
+  /* Success Modifier Classes - Avoids hardcoding style primitives in JavaScript */
+  .btn-copy.is-copied {
+    background: var(--success-text);
+  }
+
+  .output-field.is-copied {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+  }
+  
+  .details-box {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .details-title {
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0 0 4px 0;
+  }
+
+  .details-url {
+    color: var(--text-muted);
+    margin: 0;
+    word-break: break-all;
+  }
+  
+  .back-link {
+    display: inline-block;
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .back-link:hover {
+    color: var(--text-main);
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 24px;
+      border: none;
+      box-shadow: none;
+      background: var(--card-bg); /* Enforces element context structure on mobile */
+    }
+    .wrapper {
+      align-items: flex-start;
+      padding-top: 40px;
+    }
+  }
+</style>
+
+<div class="wrapper">
+  <div class="card">
+    <div class="badge">Success</div>
+    <h1 class="title">Your link is ready</h1>
+    
+    <div class="copy-container">
+      <input type="text" 
+             readonly 
+             value="<%= short_url(@link.short_code) %>" 
+             id="shortUrl" 
+             class="output-field"
+             onclick="this.select();">
+      <button id="copyBtn" class="btn-copy">Copy</button>
+    </div>
+
+    <div class="details-box">
+      <div class="details-title">Original Destination</div>
+      <p class="details-url"><%= @link.original_url %></p>
+    </div>
+
+    <%= link_to "← Shorten another URL", root_path, class: "back-link" %>
+  </div>
+</div>
+
+<script>
+  // Handles event initialization wrapped for Turbo framework updates safely
+  document.addEventListener("turbo:load", () => {
+    const copyBtn = document.getElementById("copyBtn");
+    const copyText = document.getElementById("shortUrl");
+
+    if (!copyBtn || !copyText) return;
+
+    const copyAction = async () => {
+      try {
+        // High fidelity copy execution chain
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        await navigator.clipboard.writeText(copyText.value);
+        
+        // Apply stylistic updates directly via native CSS selector classes
+        copyBtn.innerText = "Copied!";
+        copyBtn.classList.add("is-copied");
+        copyText.classList.add("is-copied");
+        
+        setTimeout(() => {
+          copyBtn.innerText = "Copy";
+          copyBtn.classList.remove("is-copied");
+          copyText.classList.remove("is-copied");
+        }, 2000);
+        
+      } catch (err) {
+        // Safe standard historical execution fallback route
+        copyText.select();
+        document.execCommand("copy");
+        copyBtn.innerText = "Copied!";
+        copyBtn.classList.add("is-copied");
+        setTimeout(() => {
+          copyBtn.innerText = "Copy";
+          copyBtn.classList.remove("is-copied");
+        }, 2000);
+      }
+    };
+
+    // Keep execution handlers fully decoupled inside the JavaScript execution engine scope
+    copyBtn.addEventListener("click", copyAction);
+    copyText.addEventListener("click", () => copyText.select());
+  });
+</script>

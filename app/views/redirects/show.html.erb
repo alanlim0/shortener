@@ -1,0 +1,30 @@
+<div class="security-checkpoint-container" style="max-width: 550px; margin: 12% auto; padding: 30px; text-align: center; font-family: system-ui, -apple-system, sans-serif; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); background: #ffffff;">
+  
+  <div style="font-size: 48px; color: #1976d2; margin-bottom: 15px;">🔗</div>
+  
+  <h2 style="color: #212121; margin-top: 0; font-size: 1.6em; font-weight: 700;">Are you sure you want to visit this link?</h2>
+  
+  <p style="color: #616161; font-size: 1em; line-height: 1.5; margin-bottom: 25px;">
+    You clicked a shortened link that is preparing to take you to the following address:
+  </p>
+
+  <div class="destination-card" style="background: #f5f5f5; border: 1px solid #e0e0e0; padding: 15px; border-radius: 8px; margin-bottom: 30px; text-align: left;">
+    <span style="font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; color: #616161; font-weight: bold; display: block; margin-bottom: 5px;">Destination Domain:</span>
+    <strong style="font-family: monospace; font-size: 1.2em; color: #1976d2; word-break: break-all;"><%= @target_domain %></strong>
+    
+    <span style="font-size: 0.85em; color: #757575; display: block; margin-top: 8px; border-top: 1px dashed #ccc; padding-top: 8px; word-break: break-all;">
+      <strong>Full Path:</strong> <%= @original_url %>
+    </span>
+  </div>
+
+  <div class="checkpoint-actions" style="display: flex; justify-content: center; gap: 15px; align-items: center;">
+    <%= link_to "Cancel & Return", root_path, class: "btn-cancel", style: "background: #ffffff; color: #424242; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.95em; border: 1px solid #ccc; flex: 1;" %>
+    
+    <%= link_to "Yes, Continue", @original_url, 
+                allow_other_host: true, 
+                class: "btn-confirm", 
+                rel: "noopener noreferrer nofollow", 
+                style: "background: #1976d2; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.95em; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(25,118,210,0.2);" %>
+  </div>
+
+</div>
